@@ -30,15 +30,16 @@ import play.api.test.{FakeRequest, Helpers}
 
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{OrganisationId, UserId, UserIdData}
 import uk.gov.hmrc.apiplatformorganisation.OrganisationFixtures
+import uk.gov.hmrc.apiplatformorganisation.mocks.SubmissionsServiceMockModule
 import uk.gov.hmrc.apiplatformorganisation.mocks.services.OrganisationServiceMockModule
 import uk.gov.hmrc.apiplatformorganisation.models.SearchOrganisationRequest
 
-class OrganisationControllerSpec extends AnyWordSpec with Matchers with OrganisationServiceMockModule with OrganisationFixtures {
+class OrganisationControllerSpec extends AnyWordSpec with Matchers with OrganisationServiceMockModule with OrganisationFixtures with SubmissionsServiceMockModule {
   implicit val ec: ExecutionContext = ExecutionContext.global
 
   implicit lazy val materializer: Materializer = NoMaterializer
 
-  private val controller = new OrganisationController(Helpers.stubControllerComponents(), OrganisationServiceMock.aMock)
+  private val controller = new OrganisationController(Helpers.stubControllerComponents(), OrganisationServiceMock.aMock, SubmissionsServiceMock.aMock)
 
   "create" should {
     "return 400" in {
@@ -161,6 +162,20 @@ class OrganisationControllerSpec extends AnyWordSpec with Matchers with Organisa
       val fakeRequest = FakeRequest("DELETE", s"/organisation/${standardOrg.id}/remove-member/${UserIdData.one}").withHeaders("content-type" -> "application/json")
       val result      = controller.removeCollaborator(standardOrg.id, UserIdData.one)(fakeRequest.withBody(standardRemoveMemberRequest))
       status(result) shouldBe Status.BAD_REQUEST
+    }
+  }
+
+  "delete an organisation" should {
+    val organisationId = OrganisationId.random
+    val fakeRequest    = FakeRequest(DELETE, s"/organisation/${organisationId}")
+
+    "return an no content response" in {
+      OrganisationServiceMock.Delete.successfully()
+      SubmissionsServiceMock.DeleteByOrganisation.successfully()
+
+      val result = controller.deleteOrganisation(organisationId)(fakeRequest)
+
+      status(result) shouldBe Status.NO_CONTENT
     }
   }
 }

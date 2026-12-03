@@ -22,26 +22,17 @@ import scala.concurrent.ExecutionContext
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 
-import uk.gov.hmrc.apiplatform.modules.common.domain.models.OrganisationId
 import uk.gov.hmrc.apiplatform.modules.organisations.submissions.domain.models.SubmissionId
-import uk.gov.hmrc.apiplatformorganisation.services.{OrganisationService, SubmissionsService}
+import uk.gov.hmrc.apiplatformorganisation.services.SubmissionsService
 
 @Singleton
 class TestOnlyController @Inject() (
     submissionsService: SubmissionsService,
-    organisationService: OrganisationService,
     cc: ControllerComponents
   )(implicit val ec: ExecutionContext
   ) extends BackendController(cc) {
 
   def deleteSubmission(submissionId: SubmissionId): Action[AnyContent] = Action.async { _ =>
     submissionsService.delete(submissionId).map(_ => NoContent)
-  }
-
-  def deleteOrganisation(organisationId: OrganisationId): Action[AnyContent] = Action.async { _ =>
-    for {
-      _ <- organisationService.delete(organisationId)
-      _ <- submissionsService.deleteByOrganisation(organisationId)
-    } yield NoContent
   }
 }
