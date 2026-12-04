@@ -76,8 +76,8 @@ class OrganisationController @Inject() (
 
   def deleteOrganisation(organisationId: OrganisationId) = Action.async { _ =>
     for {
-      _ <- organisationService.delete(organisationId)
+      result <- organisationService.delete(organisationId)
       _ <- submissionsService.deleteByOrganisation(organisationId)
-    } yield NoContent
+    } yield Ok(Json.toJson(result))
   }
 }
