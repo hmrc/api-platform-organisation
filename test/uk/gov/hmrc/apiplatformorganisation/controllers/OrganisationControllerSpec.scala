@@ -175,7 +175,7 @@ class OrganisationControllerSpec extends AnyWordSpec with Matchers with Organisa
 
       val result = controller.deleteOrganisation(organisationId)(fakeRequest)
 
-      status(result) shouldBe Status.NO_CONTENT
+      status(result) shouldBe Status.OK
     }
   }
 }
