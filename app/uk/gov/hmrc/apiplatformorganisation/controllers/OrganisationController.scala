@@ -26,7 +26,7 @@ import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{OrganisationId, UserId}
 import uk.gov.hmrc.apiplatform.modules.organisations.domain.models.Organisation
 import uk.gov.hmrc.apiplatformorganisation.models.{AddMemberRequest, CreateOrganisationRequest, ExtraOrganisationData, RemoveMemberRequest, SearchOrganisationRequest}
-import uk.gov.hmrc.apiplatformorganisation.services.OrganisationService
+import uk.gov.hmrc.apiplatformorganisation.services.{OrganisationService, SubmissionsService}
 
 object OrganisationController {
   case class ErrorMessage(message: String)
@@ -34,8 +34,12 @@ object OrganisationController {
 }
 
 @Singleton()
-class OrganisationController @Inject() (cc: ControllerComponents, organisationService: OrganisationService)(implicit val ec: ExecutionContext)
-    extends BackendController(cc) {
+class OrganisationController @Inject() (
+    cc: ControllerComponents,
+    organisationService: OrganisationService,
+    submissionsService: SubmissionsService
+  )(implicit val ec: ExecutionContext
+  ) extends BackendController(cc) {
   import OrganisationController.*
 
   def create(): Action[CreateOrganisationRequest] = Action.async(parse.json[CreateOrganisationRequest]) { implicit request =>
@@ -68,5 +72,12 @@ class OrganisationController @Inject() (cc: ControllerComponents, organisationSe
     val failed  = (msg: String) => BadRequest(Json.toJson(ErrorMessage(msg)))
     val success = (o: Organisation) => Ok(Json.toJson(o))
     organisationService.removeCollaborator(organisationId, userId, request.body.email).map(_.fold(failed, success))
+  }
+
+  def deleteOrganisation(organisationId: OrganisationId) = Action.async { _ =>
+    for {
+      result <- organisationService.delete(organisationId)
+      _      <- submissionsService.deleteByOrganisation(organisationId)
+    } yield Ok(Json.toJson(result))
   }
 }
