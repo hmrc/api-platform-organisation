@@ -26,15 +26,14 @@ import play.api.test.{FakeRequest, Helpers}
 
 import uk.gov.hmrc.apiplatform.modules.organisations.submissions.utils.SubmissionsTestData
 import uk.gov.hmrc.apiplatformorganisation.mocks.SubmissionsServiceMockModule
-import uk.gov.hmrc.apiplatformorganisation.mocks.services.OrganisationServiceMockModule
 import uk.gov.hmrc.apiplatformorganisation.util.*
 
 class TestOnlyControllerSpec extends AsyncHmrcSpec with SubmissionsTestData {
   implicit val mat: Materializer    = NoMaterializer
   implicit val ec: ExecutionContext = ExecutionContext.global
 
-  trait Setup extends SubmissionsServiceMockModule with OrganisationServiceMockModule {
-    val underTest = new TestOnlyController(SubmissionsServiceMock.aMock, OrganisationServiceMock.aMock, Helpers.stubControllerComponents())
+  trait Setup extends SubmissionsServiceMockModule {
+    val underTest = new TestOnlyController(SubmissionsServiceMock.aMock, Helpers.stubControllerComponents())
   }
 
   "delete a submission" should {
@@ -48,18 +47,4 @@ class TestOnlyControllerSpec extends AsyncHmrcSpec with SubmissionsTestData {
       status(result) shouldBe NO_CONTENT
     }
   }
-
-  "delete an organisation" should {
-    val fakeRequest = FakeRequest(DELETE, s"/test-only/organisation/${organisationId}")
-
-    "return an no content response" in new Setup {
-      OrganisationServiceMock.Delete.successfully()
-      SubmissionsServiceMock.DeleteByOrganisation.successfully()
-
-      val result = underTest.deleteOrganisation(organisationId)(fakeRequest)
-
-      status(result) shouldBe NO_CONTENT
-    }
-  }
-
 }

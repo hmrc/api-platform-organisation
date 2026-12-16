@@ -6,6 +6,7 @@ GET         /organisation/user/:uid                 uk.gov.hmrc.apiplatformorgan
 POST        /organisations                          uk.gov.hmrc.apiplatformorganisation.controllers.OrganisationController.searchOrganisations
 PUT         /organisation/:oid/member               uk.gov.hmrc.apiplatformorganisation.controllers.OrganisationController.addCollaborator(oid: SimpleOrganisationId)
 DELETE      /organisation/:oid/member/:uid          uk.gov.hmrc.apiplatformorganisation.controllers.OrganisationController.removeCollaborator(oid: SimpleOrganisationId, uid: SimpleUserId)
+DELETE      /organisation/:oid                      uk.gov.hmrc.apiplatformorganisation.controllers.OrganisationController.deleteOrganisation(oid: SimpleOrganisationId)
 
 POST        /submission/user/:uid                   uk.gov.hmrc.apiplatformorganisation.controllers.SubmissionsController.createSubmissionFor(uid: SimpleUserId)
 GET         /submission/user/:uid                   uk.gov.hmrc.apiplatformorganisation.controllers.SubmissionsController.fetchLatestByUserId(uid: SimpleUserId)

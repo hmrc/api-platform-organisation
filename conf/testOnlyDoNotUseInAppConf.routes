@@ -10,7 +10,6 @@
 # Failing to follow this rule may result in test routes deployed in production.
 
 DELETE        /test-only/submission/:id          uk.gov.hmrc.apiplatformorganisation.controllers.testonly.TestOnlyController.deleteSubmission(id: SimpleSubmissionId)
-DELETE        /test-only/organisation/:id        uk.gov.hmrc.apiplatformorganisation.controllers.testonly.TestOnlyController.deleteOrganisation(id: SimpleOrganisationId)
 
 # Add all the application routes to the prod.routes file
 ->            /                                  prod.Routes
